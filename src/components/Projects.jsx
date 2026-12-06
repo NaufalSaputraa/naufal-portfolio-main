@@ -1,176 +1,205 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Github, ExternalLink, Code2, X } from 'lucide-react';
+import { useState } from 'react';
+import { motion as Motion } from 'framer-motion';
+import { ArrowUpRight, Github, Layers } from 'lucide-react';
+import { PROJECTS } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 
-const projects = [
-    {
-        id: 1,
-        title: "Kotatsu-Redo",
-        description: "Manga reader for Android.",
-        fullDescription: "Kotatsu-Redo is a manga reader application for Android, allowing users to read and organize their favorite manga directly on their mobile device.",
-        tech: ["Kotlin", "Android", "Jetpack Compose"],
-        image: "/projects/kotatsu.png",
-        link: "#",
-        github: "https://github.com/NaufalSaputraa/Kotatsu-Redo",
-        status: "Active"
-    },
-    {
-        id: 2,
-        title: "DuaSaku",
-        description: "A personal finance manager built with Flutter to track expenses and manage budgets.",
-        fullDescription: "DuaSaku is a comprehensive personal finance manager built with Flutter and Dart, utilizing Clean Architecture patterns to help users manage their money, budgets, and savings goals.",
-        tech: ["Flutter", "Dart", "Clean Architecture", "State Management"],
-        image: "/projects/duasaku.png",
-        link: "#",
-        github: "https://github.com/NaufalSaputraa/DuaSaku",
-        status: "Active"
-    }
-];
+function NocturneArchitecturePanel({ project }) {
+  return (
+    <div className="rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-surface-dark p-6">
+      <div className="flex items-center justify-between pb-4 mb-4 border-b border-zinc-200 dark:border-white/10">
+        <span className="font-mono text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          System Architecture
+        </span>
+        <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+          Rust + Tauri v2
+        </span>
+      </div>
 
-const Projects = () => {
-    const { isProMode } = useTheme();
-    const [selectedId, setSelectedId] = useState(null);
+      <dl className="divide-y divide-zinc-100 dark:divide-white/5">
+        {project.architectureSpecs.map((spec) => (
+          <div key={spec.layer} className="py-3.5 space-y-1">
+            <dt className="font-mono text-xs font-medium text-cobalt dark:text-cobalt-bright">
+              {spec.layer}
+            </dt>
+            <dd className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+              {spec.detail}
+            </dd>
+          </div>
+        ))}
+      </dl>
 
-    return (
-        <section id="projects" className="py-20 px-6 max-w-7xl mx-auto min-h-screen">
-            <h2 className={`text-4xl font-semibold mb-12 flex items-center gap-3 ${isProMode ? 'text-text-dominant' : 'text-white'}`}>
-                <Code2 className="text-primary" /> Selected Projects
-            </h2>
+      <p className="mt-4 pt-3 border-t border-zinc-100 dark:border-white/5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+        Desktop UI preview screenshots coming soon.
+      </p>
+    </div>
+  );
+}
 
-            {/* Grid Layout */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {projects.map((project) => (
-                    <motion.div
-                        layoutId={project.id}
-                        key={project.id}
-                        onClick={() => setSelectedId(project.id)}
-                        className={`group relative rounded-none overflow-hidden border cursor-pointer transition-colors duration-300 ${isProMode
-                            ? 'bg-white border-surface-light hover:border-primary'
-                            : 'bg-[#1c1c1e] border-white/5 hover:border-primary'
-                            }`}
-                        whileHover={{ y: -5 }}
+function SakuinGalleryPanel({ project }) {
+  const { isDark } = useTheme();
+  const [manualIndex, setManualIndex] = useState(null);
+  const activeIndex = manualIndex ?? (isDark ? 0 : 1);
+
+  const activeShot = project.screenshots[activeIndex] || project.screenshots[0];
+
+  return (
+    <div className="rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-surface-dark p-5 sm:p-6 flex flex-col items-center gap-5">
+      <div className="w-full max-w-[260px] rounded-[28px] border-4 border-zinc-800 dark:border-zinc-700 bg-zinc-950 p-1.5 shadow-lg">
+        <div className="overflow-hidden rounded-[22px] aspect-[9/19.5] bg-zinc-900">
+          <img
+            src={activeShot.src}
+            alt={activeShot.alt}
+            width="260"
+            height="563"
+            className="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Sakuin app screenshots">
+        {project.screenshots.map((shot, idx) => {
+          const selected = idx === activeIndex;
+          return (
+            <button
+              key={shot.src}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setManualIndex(idx)}
+              className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                selected
+                  ? 'bg-cobalt text-white'
+                  : 'bg-zinc-100 dark:bg-elevated-dark text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800'
+              }`}
+            >
+              {shot.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export default function Projects({ onSelectProject }) {
+  return (
+    <section id="work" className="py-20 md:py-28 border-b border-zinc-200 dark:border-white/10 scroll-mt-20">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-widest text-cobalt dark:text-cobalt-bright mb-2">
+            Selected Work
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+            Flagship Engineering Projects
+          </h2>
+        </div>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-sm">
+          Two focused builds spanning native desktop audio systems and local-first mobile finance.
+        </p>
+      </div>
+
+      <div className="space-y-20">
+        {PROJECTS.map((project, idx) => {
+          const isEven = idx % 2 === 1;
+          return (
+            <Motion.article
+              key={project.id}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.4 }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
+            >
+              <div className={`lg:col-span-6 space-y-5 ${isEven ? 'lg:order-2' : ''}`}>
+                <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                  <span className="text-cobalt dark:text-cobalt-bright font-semibold">{project.index}</span>
+                  <span>/</span>
+                  <span>{project.platform}</span>
+                  <span>/</span>
+                  <span>{project.status}</span>
+                </div>
+
+                <div>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50">
+                    {project.title}
+                  </h3>
+                  <p className="text-base font-medium text-zinc-600 dark:text-zinc-400 mt-1">
+                    {project.subtitle}
+                  </p>
+                </div>
+
+                <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                  {project.summary}
+                </p>
+
+                <ul className="space-y-2.5 text-sm text-zinc-600 dark:text-zinc-400">
+                  {project.highlights.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-cobalt dark:bg-cobalt-bright shrink-0" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {project.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-white/10 bg-white dark:bg-surface-dark font-mono text-xs text-zinc-700 dark:text-zinc-300"
                     >
-                        {/* Image Preview */}
-                        <div className="h-48 overflow-hidden relative">
-                            <div className={`absolute inset-0 z-10 transition-all ${isProMode ? 'bg-black/5 group-hover:bg-transparent' : 'bg-black/20 group-hover:bg-transparent'}`} />
-                            <motion.img
-                                src={project.image}
-                                alt={project.title}
-                                className="w-full h-full object-cover"
-                            />
-                            <div className="absolute top-3 right-3 z-20">
-                                <span className="px-3 py-1 rounded-none text-xs font-semibold bg-black/75 backdrop-blur-md border border-white/10 text-white">
-                                    {project.status}
-                                </span>
-                            </div>
-                        </div>
+                      {tech}
+                    </span>
+                  ))}
+                </div>
 
-                        {/* Content Preview */}
-                        <div className="p-6">
-                            <motion.h3 className={`text-xl font-semibold mb-2 ${isProMode ? 'text-text-dominant' : 'text-white'}`}>{project.title}</motion.h3>
-                            <p className={`text-sm line-clamp-2 ${isProMode ? 'text-text-secondary' : 'text-slate-400'}`}>{project.description}</p>
-                            <div className="mt-4 text-xs font-semibold uppercase tracking-wider text-primary">
-                                Click to expand
-                            </div>
-                        </div>
-                    </motion.div>
-                ))}
-            </div>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelectProject(project)}
+                    className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white text-sm font-semibold transition-colors"
+                  >
+                    <Layers size={16} aria-hidden="true" />
+                    <span>
+                      {project.screenshots.length > 0 ? 'Case Study & Gallery' : 'Architecture Details'}
+                    </span>
+                  </button>
 
-            {/* POP-UP MODAL (AnimatePresence) */}
-            <AnimatePresence>
-                {selectedId && (
-                    <>
-                        {/* Backdrop Blur */}
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            onClick={() => setSelectedId(null)}
-                            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
-                        />
+                  <a
+                    href={project.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-zinc-300 dark:border-white/15 text-zinc-800 dark:text-zinc-200 hover:border-zinc-400 dark:hover:border-white/30 text-sm font-medium transition-colors"
+                  >
+                    <Github size={16} aria-hidden="true" />
+                    <span>Source Code</span>
+                  </a>
 
-                        {/* Modal Card */}
-                        <div className="fixed inset-0 flex items-center justify-center z-50 p-4 pointer-events-none">
-                            <motion.div
-                                layoutId={selectedId}
-                                className={`w-full max-w-2xl rounded-none overflow-hidden shadow-2xl pointer-events-auto relative ${isProMode
-                                    ? 'bg-white border border-slate-200'
-                                    : 'bg-[#1c1c1e] border border-white/10'
-                                    }`}
-                            >
-                                {/* Tombol Close */}
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); setSelectedId(null); }}
-                                    className="absolute top-4 right-4 p-2 bg-black/50 rounded-full text-white hover:bg-red-500/80 transition-colors z-30"
-                                >
-                                    <X size={20} />
-                                </button>
+                  {project.links.releases && (
+                    <a
+                      href={project.links.releases}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-cobalt dark:hover:text-cobalt-bright text-sm font-medium transition-colors"
+                    >
+                      <span>Release v1.1.0</span>
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </div>
 
-                                {(() => {
-                                    const project = projects.find(p => p.id === selectedId);
-                                    return (
-                                        <div className="flex flex-col h-full max-h-[80vh] overflow-y-auto">
-                                            {/* Modal Image */}
-                                            <div className="h-64 w-full relative shrink-0">
-                                                <img
-                                                    src={project.image}
-                                                    alt={project.title}
-                                                    className="w-full h-full object-cover"
-                                                />
-                                                <div className={`absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t ${isProMode ? 'from-white to-transparent' : 'from-slate-900 to-transparent'}`} />
-                                            </div>
-
-                                            {/* Modal Content */}
-                                            <div className="p-8">
-                                                <motion.h3 className={`text-3xl font-semibold mb-2 ${isProMode ? 'text-text-dominant' : 'text-white'}`}>
-                                                    {project.title}
-                                                </motion.h3>
-
-                                                <div className="flex flex-wrap gap-2 mb-6">
-                                                    {project.tech.map((t, i) => (
-                                                        <span key={i} className={`px-3 py-1 rounded-none text-xs border ${isProMode
-                                                            ? 'bg-slate-100 text-text-secondary border-slate-200'
-                                                            : 'bg-transparent text-slate-300 border-white/10'
-                                                            }`}>
-                                                            {t}
-                                                        </span>
-                                                    ))}
-                                                </div>
-
-                                                <p className={`leading-relaxed mb-8 text-base ${isProMode ? 'text-text-secondary' : 'text-slate-300'}`}>
-                                                    {project.fullDescription || project.description}
-                                                </p>
-
-                                                {/* Action Buttons */}
-                                                <div className="flex gap-4 w-full">
-                                                    {project.link !== '#' ? (
-                                                        <>
-                                                            <a href={project.link} target="_blank" className="flex-1 py-2.5 bg-primary hover:bg-primary-hover active:bg-primary-press text-white font-medium rounded-full flex items-center justify-center gap-2 transition-all">
-                                                                <ExternalLink size={18} /> Visit Site
-                                                            </a>
-                                                            <a href={project.github} target="_blank" className="flex-1 py-2.5 bg-transparent border-2 border-primary text-primary hover:bg-primary/5 font-medium rounded-full flex items-center justify-center gap-2 transition-colors">
-                                                                <Github size={18} /> Source Code
-                                                            </a>
-                                                        </>
-                                                    ) : (
-                                                        <a href={project.github} target="_blank" className="w-full py-2.5 bg-primary hover:bg-primary-hover active:bg-primary-press text-white font-medium rounded-full flex items-center justify-center gap-2 transition-all">
-                                                            <Github size={18} /> Source Code
-                                                        </a>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    );
-                                })()}
-                            </motion.div>
-                        </div>
-                    </>
+              <div className={`lg:col-span-6 ${isEven ? 'lg:order-1' : ''}`}>
+                {project.screenshots.length > 0 ? (
+                  <SakuinGalleryPanel project={project} />
+                ) : (
+                  <NocturneArchitecturePanel project={project} />
                 )}
-            </AnimatePresence>
-        </section>
-    );
-};
-
-export default Projects;
+              </div>
+            </Motion.article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

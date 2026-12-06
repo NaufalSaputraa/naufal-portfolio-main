@@ -1,176 +1,129 @@
-import { useCallback } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, Github, Linkedin, Mail } from "lucide-react";
-import Particles from "react-tsparticles";
-import { loadSlim } from "tsparticles-slim";
-import MagneticButton from "./ui/MagneticButton";
-import InteractiveTerminal from './InteractiveTerminal';
-import ProfessionalBio from './ui/ProfessionalBio';
-import { useTheme } from '../context/ThemeContext';
+import { useState } from 'react';
+import { motion as Motion } from 'framer-motion';
+import { ArrowDown, Check, Copy, Github, Linkedin } from 'lucide-react';
+import { PROFILE } from '../data/portfolio';
 
-const Hero = ({ triggerHack }) => {
-    const { isProMode } = useTheme();
+export default function Hero() {
+  const [copied, setCopied] = useState(false);
 
-    const particlesInit = useCallback(async (engine) => {
-        await loadSlim(engine);
-    }, []);
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = PROFILE.links.email;
+    }
+  };
 
-    const particlesOptions = {
-        fullScreen: { enable: false },
-        background: { color: { value: "transparent" } },
-        fpsLimit: 120,
-        interactivity: {
-            events: {
-                onHover: { enable: true, mode: "grab" },
-                resize: true,
-            },
-            modes: {
-                grab: { distance: 150, links: { opacity: 0.5 } },
-            },
-        },
-        particles: {
-            color: { value: ["#0071E3", "#06b6d4", "#10b981"] },
-            links: {
-                color: "#ffffff",
-                distance: 150,
-                enable: true,
-                opacity: 0.2,
-                width: 1,
-            },
-            move: { enable: true, speed: 1 },
-            number: { density: { enable: true, area: 800 }, value: 60 },
-            opacity: { value: 0.3 },
-            size: { value: { min: 1, max: 3 } },
-        },
-        detectRetina: true,
-    };
+  const dossierRows = [
+    { label: 'Education', value: `${PROFILE.degree}, UNNES` },
+    { label: 'Location', value: PROFILE.location },
+    { label: 'Primary Focus', value: 'Mobile & Desktop Systems' },
+    { label: 'Security Interest', value: PROFILE.secondaryRole },
+    { label: 'Flagships', value: 'Nocturne, Sakuin' },
+  ];
 
-    return (
-        <section id="about" className="min-h-screen flex flex-col justify-center items-center relative pt-32 pb-20 overflow-hidden text-center transition-colors duration-500">
-            {/* Particles Background (Only in Hacker Mode) */}
-            {!isProMode && (
-                <div className="absolute inset-0 z-0">
-                    <Particles
-                        id="tsparticles"
-                        init={particlesInit}
-                        options={particlesOptions}
-                        className="w-full h-full"
-                    />
-                </div>
-            )}
+  return (
+    <section id="top" className="pt-14 pb-20 md:pt-24 md:pb-28 border-b border-zinc-200 dark:border-white/10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+        <Motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="lg:col-span-7 space-y-6"
+        >
+          <p className="font-mono text-xs uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+            {PROFILE.degree} / {PROFILE.university}
+          </p>
 
-            <div className="relative z-10 w-full max-w-5xl mx-auto px-4 flex flex-col items-center">
+          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.05]">
+            {PROFILE.name}
+          </h1>
 
-                {/* 1. TEXT SECTION: Adaptive Typography */}
-                <div className="z-20 text-center w-full max-w-screen-xl mx-auto mb-10">
+          <p className="text-lg sm:text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+            Software Engineer focused on native-grade mobile and desktop applications, paired with a
+            strong interest in cyber security and local-first privacy.
+          </p>
 
-                    {/* Badge Status (Hacker Mode Only) */}
-                    {!isProMode && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-900/30 border border-cyan-500/30 text-cyan-400 text-xs font-bold tracking-wider mb-6 backdrop-blur-md"
-                        >
-                            <span className="relative flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
-                            </span>
-                            SYSTEM ONLINE
-                        </motion.div>
-                    )}
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href="#work"
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-cobalt hover:bg-cobalt-bright text-white text-sm font-semibold transition-colors"
+            >
+              <span>View Selected Work</span>
+              <ArrowDown size={16} aria-hidden="true" />
+            </a>
 
-                    {/* Intro Text */}
-                    <motion.h2
-                        layout
-                        className={`font-medium mb-4 transition-all duration-500 ${isProMode
-                            ? 'text-slate-500 text-lg tracking-normal font-sans'
-                            : 'text-slate-300 text-xl tracking-widest font-mono'
-                            }`}
-                    >
-                        {isProMode ? "Hello, I'm" : "Hi, I'm"}
-                    </motion.h2>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border border-zinc-300 dark:border-white/15 bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 hover:border-zinc-400 dark:hover:border-white/30 text-sm font-medium transition-colors"
+            >
+              {copied ? (
+                <>
+                  <Check size={16} className="text-emerald-500" aria-hidden="true" />
+                  <span>Email copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={16} aria-hidden="true" />
+                  <span>Copy Email</span>
+                </>
+              )}
+            </button>
 
-                    {/* NAME: Drastic Style Change */}
-                    <motion.h1
-                        layout
-                        className={`transition-all duration-500 mb-6 whitespace-nowrap ${isProMode
-                            ? 'text-5xl md:text-7xl text-slate-900 font-bold tracking-tight font-sans' // HR Style: Bold (not Black)
-                            : 'text-5xl md:text-7xl lg:text-8xl text-white font-black tracking-tighter scale-y-110 font-display' // Cyber Style: Black
-                            }`}
-                    >
-                        {isProMode ? (
-                            "Naufal Saputra"
-                        ) : (
-                            <span className="glitch-wrapper">
-                                <span className="glitch text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500" data-text="Naufal Saputra">
-                                    Naufal Saputra
-                                </span>
-                            </span>
-                        )}
-                    </motion.h1>
+            <a
+              href={PROFILE.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Naufal Saputra on GitHub"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-300 dark:hover:border-white/25 transition-colors"
+            >
+              <Github size={18} aria-hidden="true" />
+            </a>
 
-                    {/* Subtitle (Hacker Mode Only - HR Info is in Bio Card) */}
-                    {!isProMode && (
-                        <motion.p
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            className="text-slate-400 max-w-xl mx-auto text-lg mb-8"
-                        >
-                            Informatics Engineering Student. <span className="text-cyan-400">Cyber Security</span> Enthusiast.
-                        </motion.p>
-                    )}
-                </div>
+            <a
+              href={PROFILE.links.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Naufal Saputra on LinkedIn"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-300 dark:hover:border-white/25 transition-colors"
+            >
+              <Linkedin size={18} aria-hidden="true" />
+            </a>
+          </div>
+        </Motion.div>
 
-                {/* 2. INTERACTIVE AREA: Swap Terminal vs Bio Card */}
-                <div className="w-full max-w-3xl z-30 transition-all duration-500">
-                    {isProMode ? (
-                        // TAMPILAN HR: Kartu Bio Profesional
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.5 }}
-                            className="transform hover:-translate-y-1 transition-transform duration-300"
-                        >
-                            <ProfessionalBio />
-                        </motion.div>
-                    ) : (
-                        // TAMPILAN CYBER: Terminal & Tombol Hacker
-                        <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="flex flex-col items-center gap-8"
-                        >
-                            <InteractiveTerminal onHack={triggerHack} />
+        <Motion.aside
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.08 }}
+          aria-label="Engineering dossier"
+          className="lg:col-span-5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-surface-dark p-6"
+        >
+          <div className="flex items-center justify-between pb-4 mb-4 border-b border-zinc-200 dark:border-white/10">
+            <span className="font-mono text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Engineering Dossier
+            </span>
+            <span className="inline-flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              Open for Internships
+            </span>
+          </div>
 
-                            {/* Hacker Buttons */}
-                            <div className="flex flex-wrap items-center justify-center gap-4">
-                                <MagneticButton className="group relative flex items-center gap-2 bg-slate-900 text-white px-8 py-4 rounded-full font-bold transition-all border border-cyan-500/30 hover:border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.15)] hover:shadow-[0_0_35px_rgba(6,182,212,0.4)] overflow-hidden">
-                                    <div className="absolute inset-0 bg-gradient-to-r from-cyan-600/20 to-blue-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                                    <a href="#projects" className="relative flex items-center gap-2 z-10">
-                                        <span className="text-cyan-400 group-hover:text-white transition-colors">Initialize Projects</span>
-                                        <ArrowRight size={18} className="text-cyan-400 group-hover:text-white transition-colors group-hover:translate-x-1" />
-                                    </a>
-                                </MagneticButton>
-
-                                <div className="flex gap-4">
-                                    <MagneticButton>
-                                        <a href="https://github.com/NaufalSaputraa" target="_blank" className="w-14 h-14 flex items-center justify-center rounded-full glass-panel hover:bg-white/10 text-slate-300 hover:text-white transition-all border border-white/10 hover:border-white/30">
-                                            <Github size={24} />
-                                        </a>
-                                    </MagneticButton>
-                                    <MagneticButton>
-                                        <a href="https://linkedin.com" target="_blank" className="w-14 h-14 flex items-center justify-center rounded-full glass-panel hover:bg-white/10 text-slate-300 hover:text-white transition-all border border-white/10 hover:border-white/30">
-                                            <Linkedin size={24} />
-                                        </a>
-                                    </MagneticButton>
-                                </div>
-                            </div>
-                        </motion.div>
-                    )}
-                </div>
-            </div>
-        </section>
-    );
-};
-
-export default Hero;
+          <dl className="divide-y divide-zinc-100 dark:divide-white/5">
+            {dossierRows.map((row) => (
+              <div key={row.label} className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                <dt className="text-xs font-mono text-zinc-500 dark:text-zinc-400">{row.label}</dt>
+                <dd className="text-sm font-medium text-zinc-900 dark:text-zinc-100 sm:text-right">
+                  {row.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Motion.aside>
+      </div>
+    </section>
+  );
+}

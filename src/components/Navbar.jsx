@@ -1,126 +1,116 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
-import { Menu, X, Mail } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Command, Menu, Moon, Sun, X } from 'lucide-react';
+import { NAV_LINKS, PROFILE } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 
-const Navbar = () => {
-    const { isProMode } = useTheme();
-    const [isOpen, setIsOpen] = useState(false);
-    const [hidden, setHidden] = useState(false);
-    const { scrollY } = useScroll();
+export default function Navbar({ onOpenPalette }) {
+  const { isDark, toggleTheme } = useTheme();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-    useMotionValueEvent(scrollY, "change", (latest) => {
-        const previous = scrollY.getPrevious();
-        if (latest > previous && latest > 150) {
-            setHidden(true);
-        } else {
-            setHidden(false);
-        }
-    });
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-    const navLinks = [
-        { name: 'About', href: '#about' },
-        { name: 'Projects', href: '#projects' },
-        { name: 'Skills', href: '#skills' },
-    ];
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
-    return (
-        <motion.div
-            variants={{
-                visible: { y: 0 },
-                hidden: { y: "-100%" },
-            }}
-            animate={hidden ? "hidden" : "visible"}
-            transition={{ duration: 0.35, ease: "easeInOut" }}
-            className="fixed top-6 left-0 right-0 z-[9999] flex justify-center px-4 pointer-events-none"
+  return (
+    <header
+      className={`sticky top-0 z-40 transition-colors duration-200 ${
+        scrolled
+          ? 'bg-alabaster/85 dark:bg-obsidian/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-white/10'
+          : 'bg-transparent border-b border-transparent'
+      }`}
+    >
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <a
+          href="#top"
+          className="font-display text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100 hover:text-cobalt dark:hover:text-cobalt-bright transition-colors"
         >
-            <nav className={`rounded-full px-6 py-2.5 flex items-center justify-between gap-8 shadow-xl pointer-events-auto relative transition-all duration-500 ${isProMode ? 'bg-white/90 text-text-dominant border border-slate-200/80 shadow-slate-200/30 backdrop-blur-md' : 'glass-panel shadow-black/20'}`}>
-                <a href="#" className="flex items-center gap-2 group">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs group-hover:scale-105 transition-transform duration-300 ${isProMode ? 'bg-text-dominant text-white' : 'bg-primary text-white'}`}>
-                        NS
-                    </div>
-                </a>
+          {PROFILE.monogram}
+        </a>
 
-                {/* Desktop Menu */}
-                <div className="hidden md:flex items-center gap-1">
-                    {navLinks.map((link) => (
-                        <a
-                            key={link.name}
-                            href={link.href}
-                            className={`px-4 py-2 text-sm font-medium transition-colors rounded-full ${isProMode
-                                    ? 'text-text-secondary hover:text-primary hover:bg-slate-100'
-                                    : 'text-slate-400 hover:text-white hover:bg-white/5'
-                                }`}
-                        >
-                            {link.name}
-                        </a>
-                    ))}
-                </div>
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-8">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
 
-                <a
-                    href="#contact"
-                    className={`hidden md:flex text-sm font-medium px-5 py-2 rounded-full transition-all items-center gap-2 ${isProMode
-                            ? 'bg-primary text-white hover:bg-primary-hover active:bg-primary-press'
-                            : 'bg-white/10 hover:bg-white/20 text-white border border-white/5'
-                        }`}
-                >
-                    <Mail size={18} />
-                    <span>Contact</span>
-                </a>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            aria-label="Open command palette"
+            className="hidden sm:inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-surface-dark text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-white/20 transition-colors"
+          >
+            <Command size={14} aria-hidden="true" />
+            <span>K</span>
+          </button>
 
-                {/* Mobile Menu Button */}
-                <button
-                    onClick={() => setIsOpen(!isOpen)}
-                    className={`md:hidden p-1 rounded-full transition-colors ${isProMode
-                            ? 'text-slate-900 hover:bg-slate-100'
-                            : 'text-white hover:bg-white/10'
-                        }`}
-                >
-                    {isOpen ? <X size={24} /> : <Menu size={24} />}
-                </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-surface-dark text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-300 dark:hover:border-white/20 transition-colors"
+          >
+            {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>
 
-                {/* Mobile Dropdown */}
-                <AnimatePresence>
-                    {isOpen && (
-                        <motion.div
-                            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                            className={`absolute top-full right-0 mt-4 w-48 p-2 rounded-2xl flex flex-col gap-1 md:hidden overflow-hidden ${isProMode
-                                    ? 'bg-white border border-slate-200 shadow-xl'
-                                    : 'glass-panel'
-                                }`}
-                        >
-                            {navLinks.map((link) => (
-                                <a
-                                    key={link.name}
-                                    href={link.href}
-                                    onClick={() => setIsOpen(false)}
-                                    className={`px-4 py-2 text-sm font-medium rounded-xl transition-colors block ${isProMode
-                                            ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                                            : 'text-slate-400 hover:text-white hover:bg-white/5'
-                                        }`}
-                                >
-                                    {link.name}
-                                </a>
-                            ))}
-                            <a
-                                href="#contact"
-                                onClick={() => setIsOpen(false)}
-                                className={`px-4 py-2 text-sm font-medium rounded-xl transition-colors flex items-center gap-2 ${isProMode
-                                        ? 'text-text-dominant hover:text-primary hover:bg-slate-100'
-                                        : 'text-primary hover:text-white hover:bg-primary/20'
-                                    }`}
-                            >
-                                <Mail size={16} />
-                                Contact
-                            </a>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </nav>
-        </motion.div>
-    );
-};
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-surface-dark text-zinc-700 dark:text-zinc-300"
+          >
+            {mobileOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
 
-export default Navbar;
+      {mobileOpen && (
+        <div className="md:hidden border-t border-zinc-200 dark:border-white/10 bg-alabaster dark:bg-obsidian px-6 py-4">
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[44px] flex items-center text-base font-medium text-zinc-700 dark:text-zinc-300 hover:text-cobalt dark:hover:text-cobalt-bright transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenPalette();
+              }}
+              className="min-h-[44px] flex items-center gap-2 text-left text-base font-medium text-zinc-700 dark:text-zinc-300 hover:text-cobalt dark:hover:text-cobalt-bright transition-colors"
+            >
+              <Command size={16} aria-hidden="true" />
+              <span>Command Palette</span>
+            </button>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
