@@ -1,34 +1,21 @@
-import { useState } from 'react';
 import { motion as Motion } from 'framer-motion';
-import { ArrowDown, Check, Copy, Github, Linkedin } from 'lucide-react';
+import { ArrowDown, Download, Github, Linkedin } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 
 export default function Hero() {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(PROFILE.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      window.location.href = PROFILE.links.email;
-    }
-  };
-
   const dossierRows = [
     { label: 'Education', value: `${PROFILE.degree}, UNNES` },
-    { label: 'Location', value: PROFILE.location },
-    { label: 'Primary Focus', value: 'Mobile & Desktop Systems' },
-    { label: 'Security Interest', value: PROFILE.secondaryRole },
-    { label: 'Flagships', value: 'Nocturne, Sakuin' },
+    { label: 'Based in', value: PROFILE.location },
+    { label: 'Internship', value: `3–6 months on-site · from ${PROFILE.availableFrom}` },
+    { label: 'Open to', value: PROFILE.availabilityDetail },
+    { label: 'Flagships', value: 'Sakuin · Nyatat · Noctis' },
   ];
 
   return (
     <section id="top" className="pt-14 pb-20 md:pt-24 md:pb-28 border-b border-zinc-200 dark:border-white/10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
         <Motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
           className="lg:col-span-7 space-y-6"
@@ -42,8 +29,9 @@ export default function Hero() {
           </h1>
 
           <p className="text-lg sm:text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
-            Software Engineer focused on native-grade mobile and desktop applications, paired with a
-            strong interest in cyber security and local-first privacy.
+            Software Engineer building local-first mobile, desktop, and web systems where
+            performance, privacy, and automated testing are architecture requirements, not
+            afterthoughts.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -55,23 +43,15 @@ export default function Hero() {
               <ArrowDown size={16} aria-hidden="true" />
             </a>
 
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border border-zinc-300 dark:border-white/15 bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 hover:border-zinc-400 dark:hover:border-white/30 text-sm font-medium transition-colors"
+            <a
+              href={PROFILE.cvUrl}
+              download
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border border-zinc-300 dark:border-white/15 bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 hover:border-zinc-400 dark:hover:border-white/30 text-sm font-semibold transition-colors"
             >
-              {copied ? (
-                <>
-                  <Check size={16} className="text-emerald-500" aria-hidden="true" />
-                  <span>Email copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy size={16} aria-hidden="true" />
-                  <span>Copy Email</span>
-                </>
-              )}
-            </button>
+              <Download size={16} aria-hidden="true" />
+              <span>Download CV</span>
+            </a>
+
 
             <a
               href={PROFILE.links.github}
@@ -96,7 +76,7 @@ export default function Hero() {
         </Motion.div>
 
         <Motion.aside
-          initial={{ opacity: 0, y: 12 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.08 }}
           aria-label="Engineering dossier"
