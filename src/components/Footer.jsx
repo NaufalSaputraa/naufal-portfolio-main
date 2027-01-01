@@ -29,10 +29,10 @@ export default function Footer() {
             Contact
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Open for Software Engineering internships and collaborative builds.
+            Available from February 2027 for a 3–6 month on-site software engineering internship.
           </h2>
           <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
-            Reach out directly by email or connect via GitHub and LinkedIn.
+            Based in Semarang and open to on-site roles in Semarang, Solo, Yogyakarta, and Jakarta. Reach out by email, or connect via GitHub and LinkedIn.
           </p>
         </div>
 
@@ -66,7 +66,7 @@ export default function Footer() {
       </div>
 
       <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-500 dark:text-zinc-400">
-        <p>© 2026 {PROFILE.name}. Built in Semarang, Indonesia.</p>
+        <p>© {new Date().getFullYear()} {PROFILE.name}. Built in Semarang, Indonesia.</p>
         <div className="flex items-center gap-6">
           {socialLinks.map((item) => (
             <a
