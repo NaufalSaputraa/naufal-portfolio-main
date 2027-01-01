@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Copy, Github, Layers, Linkedin, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowRight, Copy, Download, Github, Layers, Linkedin, Moon, Search, Sun, X } from 'lucide-react';
 import { PROFILE, PROJECTS } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 
@@ -38,19 +38,19 @@ export default function CommandPalette({ open, onClose, onSelectProject }) {
           document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
         },
       },
-      {
-        id: 'project-nocturne',
-        label: 'Inspect Nocturne Architecture',
+      ...PROJECTS.map((project) => ({
+        id: `project-${project.id}`,
+        label: `Inspect ${project.title} Case Study`,
         group: 'Projects',
         icon: Layers,
-        run: () => onSelectProject(PROJECTS[0]),
-      },
+        run: () => onSelectProject(project),
+      })),
       {
-        id: 'project-sakuin',
-        label: 'Inspect Sakuin Case Study & Gallery',
-        group: 'Projects',
-        icon: Layers,
-        run: () => onSelectProject(PROJECTS[1]),
+        id: 'download-cv',
+        label: 'Download CV (PDF)',
+        group: 'Actions',
+        icon: Download,
+        run: () => window.open(PROFILE.cvUrl, '_blank', 'noopener,noreferrer'),
       },
       {
         id: 'toggle-theme',
@@ -153,13 +153,13 @@ export default function CommandPalette({ open, onClose, onSelectProject }) {
               setActiveIndex(0);
             }}
             placeholder="Type a command or jump to a section..."
-            className="w-full bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
+            className="w-full bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-md text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
           >
             <X size={16} aria-hidden="true" />
           </button>
