@@ -1,16 +1,35 @@
-# React + Vite
+# Naufal Saputra — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal engineering portfolio for [naufalsaputra.dev](https://naufalsaputra.dev/),
+built with React 19, Vite, and Tailwind CSS.
 
-Currently, two official plugins are available:
+Featured work: **Sakuin** (local-first personal finance, Flutter),
+**Nyatat** (local-first Markdown workspace, Tauri + Rust, 201 automated tests),
+**Noctis** (native Rust/Win32 desktop pet, 11.25 MB smoke-test RAM), and
+**Apex Island** (Windows Dynamic Island overlay).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Develop
 
-## React Compiler
+```bash
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Verify
 
-## Expanding the ESLint configuration
+```bash
+npm run lint
+npm run build
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+CI runs lint and the production build on every push to `main` and every
+pull request (`.github/workflows/ci.yml`).
+
+## Notes
+
+- Content lives in `src/data/portfolio.js`; proof metrics there are static
+  and verified against GitHub by hand. The site intentionally does not call
+  the GitHub API from the visitor's browser, because unauthenticated rate
+  limits turned the profile card into an error message.
+- The downloadable CV is `public/cv-naufal-saputra.pdf`.
+- Palette follows this project's own obsidian + cobalt design system.

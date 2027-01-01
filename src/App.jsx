@@ -26,7 +26,7 @@ function PortfolioShell() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-alabaster text-zinc-900 dark:bg-obsidian dark:text-zinc-100 transition-colors duration-300">
+    <div className="min-h-screen text-zinc-900 dark:text-zinc-100 transition-colors duration-300">
       <Navbar onOpenPalette={() => setPaletteOpen(true)} />
 
       <main className="max-w-6xl mx-auto px-6">

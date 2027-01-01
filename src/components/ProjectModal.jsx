@@ -159,7 +159,7 @@ export default function ProjectModal({ project, onClose }) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border border-zinc-300 dark:border-white/15 text-zinc-800 dark:text-zinc-200 text-sm font-medium hover:border-zinc-400 dark:hover:border-white/30 transition-colors"
             >
-              <span>Release v1.1.0</span>
+              <span>{project.links.releaseLabel}</span>
               <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           )}

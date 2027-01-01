@@ -4,7 +4,7 @@ import { ArrowUpRight, Github, Layers } from 'lucide-react';
 import { PROJECTS } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 
-function NocturneArchitecturePanel({ project }) {
+function ArchitecturePanel({ project }) {
   return (
     <div className="rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-surface-dark p-6">
       <div className="flex items-center justify-between pb-4 mb-4 border-b border-zinc-200 dark:border-white/10">
@@ -12,7 +12,7 @@ function NocturneArchitecturePanel({ project }) {
           System Architecture
         </span>
         <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-          Rust + Tauri v2
+          {project.stack.slice(0, 2).join(' + ')}
         </span>
       </div>
 
@@ -29,14 +29,64 @@ function NocturneArchitecturePanel({ project }) {
         ))}
       </dl>
 
-      <p className="mt-4 pt-3 border-t border-zinc-100 dark:border-white/5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-        Desktop UI preview screenshots coming soon.
-      </p>
     </div>
   );
 }
 
-function SakuinGalleryPanel({ project }) {
+function WidePreviewPanel({ project }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeShot = project.screenshots[activeIndex] || project.screenshots[0];
+
+  return (
+    <div className="rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-surface-dark overflow-hidden">
+      <img
+        src={activeShot.src}
+        alt={activeShot.alt}
+        width="1280"
+        height="720"
+        loading="lazy"
+        className="w-full aspect-video object-cover object-top bg-zinc-950"
+      />
+      {project.screenshots.length > 1 && (
+        <div className="flex flex-wrap gap-2 px-5 pt-4" role="tablist" aria-label={`${project.title} screenshots`}>
+          {project.screenshots.map((shot, idx) => {
+            const selected = idx === activeIndex;
+            return (
+              <button
+                key={shot.src}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveIndex(idx)}
+                className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  selected
+                    ? 'bg-cobalt text-white'
+                    : 'bg-zinc-100 dark:bg-elevated-dark text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800'
+                }`}
+              >
+                {shot.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <dl className="px-5 py-4 grid sm:grid-cols-2 gap-x-6">
+        {project.architectureSpecs.map((spec) => (
+          <div key={spec.layer} className="py-2 space-y-0.5">
+            <dt className="font-mono text-xs font-medium text-cobalt dark:text-cobalt-bright">
+              {spec.layer}
+            </dt>
+            <dd className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+              {spec.detail}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function GalleryPanel({ project }) {
   const { isDark } = useTheme();
   const [manualIndex, setManualIndex] = useState(null);
   const activeIndex = manualIndex ?? (isDark ? 0 : 1);
@@ -57,7 +107,7 @@ function SakuinGalleryPanel({ project }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Sakuin app screenshots">
+      <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label={`${project.title} app screenshots`}>
         {project.screenshots.map((shot, idx) => {
           const selected = idx === activeIndex;
           return (
@@ -95,7 +145,7 @@ export default function Projects({ onSelectProject }) {
           </h2>
         </div>
         <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-sm">
-          Two focused builds spanning native desktop audio systems and local-first mobile finance.
+          Four shipped builds: local-first mobile finance, a tested knowledge workspace, a native Windows companion, and a desktop overlay.
         </p>
       </div>
 
@@ -105,10 +155,7 @@ export default function Projects({ onSelectProject }) {
           return (
             <Motion.article
               key={project.id}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.4 }}
+              initial={false}
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
             >
               <div className={`lg:col-span-6 space-y-5 ${isEven ? 'lg:order-2' : ''}`}>
@@ -182,7 +229,7 @@ export default function Projects({ onSelectProject }) {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-cobalt dark:hover:text-cobalt-bright text-sm font-medium transition-colors"
                     >
-                      <span>Release v1.1.0</span>
+                      <span>{project.links.releaseLabel}</span>
                       <ArrowUpRight size={15} aria-hidden="true" />
                     </a>
                   )}
@@ -190,10 +237,12 @@ export default function Projects({ onSelectProject }) {
               </div>
 
               <div className={`lg:col-span-6 ${isEven ? 'lg:order-1' : ''}`}>
-                {project.screenshots.length > 0 ? (
-                  <SakuinGalleryPanel project={project} />
+                {project.previewType === 'phone' ? (
+                  <GalleryPanel project={project} />
+                ) : project.screenshots.length > 0 ? (
+                  <WidePreviewPanel project={project} />
                 ) : (
-                  <NocturneArchitecturePanel project={project} />
+                  <ArchitecturePanel project={project} />
                 )}
               </div>
             </Motion.article>
